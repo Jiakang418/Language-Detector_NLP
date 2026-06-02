@@ -734,7 +734,7 @@ EXAMPLES = [
 
 # ── Layout ────────────────────────────────────────────────────────────────────
 
-with gr.Blocks(title="Language Detector") as demo:
+with gr.Blocks(title="Language Detector", theme=gr.themes.Soft(), css=CSS) as demo:
 
     gr.HTML("""
     <div class="hero">
@@ -881,4 +881,4 @@ with gr.Blocks(title="Language Detector") as demo:
 
 
 if __name__ == "__main__":
-    demo.launch(theme=gr.themes.Soft(), css=CSS)
+    demo.launch(server_name="0.0.0.0", share=True)

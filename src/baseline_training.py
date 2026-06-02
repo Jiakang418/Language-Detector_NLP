@@ -59,8 +59,8 @@ def main():
     # Define baseline models as per the proposal
     models = {
         'Multinomial_Naive_Bayes': MultinomialNB(),
-        'Logistic_Regression': LogisticRegression(max_iter=300, n_jobs=-1, multi_class='ovr') 
-        # multi_class='ovr' with n_jobs=-1 allows parallel training of classifiers
+        'Logistic_Regression': LogisticRegression(max_iter=300, n_jobs=-1, multi_class='multinomial', solver='lbfgs') 
+        # multi_class='multinomial' with solver='lbfgs' for sklearn 1.7+ compatibility
     }
     
     report_lines = []

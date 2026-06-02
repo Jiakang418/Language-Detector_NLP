@@ -324,10 +324,19 @@ def _empty_stat_cards() -> tuple[str, str, str]:
 # ── Data helpers ──────────────────────────────────────────────────────────────
 
 def _empty_history_df() -> pd.DataFrame:
-    return pd.DataFrame(columns=HISTORY_COLS)
+    return pd.DataFrame({
+        "Text": pd.Series(dtype="str"),
+        "Detected Language": pd.Series(dtype="str"),
+        "Confidence": pd.Series(dtype="str"),
+        "Model": pd.Series(dtype="str"),
+        "Timestamp": pd.Series(dtype="str"),
+    })
 
 def _empty_freq_df() -> pd.DataFrame:
-    return pd.DataFrame({"Language": [], "Count": []})
+    return pd.DataFrame({
+        "Language": pd.Series(["No detections"], dtype="str"),
+        "Count": pd.Series([0], dtype="int64"),
+    })
 
 def _history_to_df(history: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(history, columns=HISTORY_COLS) if history else _empty_history_df()
@@ -817,7 +826,7 @@ with gr.Blocks(title="Language Detector") as demo:
                     "🗑  Clear History",
                     variant="secondary",
                     elem_id="clear-history-btn",
-                    scale=0,
+                    scale=1,
                 )
 
         # ── Tab 3 · Statistics ────────────────────────────────────────────

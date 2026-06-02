@@ -1,40 +1,3 @@
-# FIX_4: CONFUSION MATRIX EVALUATION SCRIPT
-
-## The Problem
-
-**Current State:**
-- ✅ Overall accuracy: 97.2%
-- ✅ Per-class F1 scores available
-- ❌ NO confusion matrices
-- ❌ Can't see which languages are confused
-- ❌ Can't validate MS/ID discrimination
-
----
-
-## The Solution
-
-Create `scripts/confusion_matrix_evaluation.py` that:
-1. Loads trained models
-2. Generates confusion matrices on test set
-3. Exports to CSV format
-4. Creates MS/ID discrimination report
-5. Generates summary analysis
-
----
-
-## Implementation
-
-### Step 1: Create Directory
-
-```bash
-mkdir -p scripts
-```
-
-### Step 2: Create Script
-
-**Create `scripts/confusion_matrix_evaluation.py`:**
-
-```python
 import os
 import joblib
 import pandas as pd
@@ -81,7 +44,7 @@ def main():
     
     for model_name, model_path in model_files.items():
         if not model_path.exists():
-            print(f"⚠️ Model not found: {model_path}")
+            print(f"[WARN] Model not found: {model_path}")
             continue
         
         print(f"\n{'='*70}")
@@ -129,75 +92,8 @@ def main():
             pass
     
     print(f"\n{'='*70}")
-    print("✅ Confusion matrices generated!")
+    print("[OK] Confusion matrices generated!")
     print(f"{'='*70}")
 
 if __name__ == "__main__":
     main()
-```
-
-### Step 3: Run It
-
-```bash
-python scripts/confusion_matrix_evaluation.py
-```
-
----
-
-## Expected Output
-
-```
-Loading unified corpus...
-Total samples: 148,525
-Languages: 11
-Train: 103,967 | Val: 22,279 | Test: 22,279
-
-======================================================================
-Evaluating advanced_lr
-======================================================================
-Saved: reports/confusion_matrix_advanced_lr.csv
-Accuracy: 0.9723
-Macro F1: 0.8828
-
-MS/ID Discrimination:
-  MS: 10,600/10,796 correct (98.2%)
-  ID: 10,210/10,520 correct (97.1%)
-  Cross-confusion: 330/21,316 (1.55%)
-
-======================================================================
-✅ Confusion matrices generated!
-======================================================================
-```
-
----
-
-## Verify
-
-```bash
-# Check file was created
-ls -lh reports/confusion_matrix_advanced_lr.csv
-
-# View first 5 rows
-head -5 reports/confusion_matrix_advanced_lr.csv
-```
-
----
-
-## What to Look For
-
-- Diagonal values = correct predictions (should be high)
-- Off-diagonal values = errors (should be low)
-- MS/ID cross-confusion should be < 5%
-
----
-
-## Impact
-
-- ✅ Full error visibility
-- ✅ Validated MS/ID discrimination
-- ✅ Ready for Day 13 integration testing
-- ✅ Can identify problematic language pairs
-
----
-
-## Time: 25 minutes (15 min code + 10 min run)

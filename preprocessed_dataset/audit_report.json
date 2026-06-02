@@ -1,0 +1,25 @@
+{
+  "total_rows": 173779,
+  "language_counts": {
+    "ms": 22660,
+    "id": 22660,
+    "ja": 18554,
+    "en": 18012,
+    "de": 16996,
+    "ar": 16996,
+    "es": 16992,
+    "fr": 16986,
+    "ko": 13416,
+    "zh": 10507
+  },
+  "imbalance_ratio": 2.1566574664509375,
+  "register_distribution": {
+    "informal": 121523,
+    "mixed": 37748,
+    "formal": 14508
+  },
+  "filters_applied": [
+    "token_count >= 2",
+    "class_balance_max_3x"
+  ]
+}

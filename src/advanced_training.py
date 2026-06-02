@@ -91,7 +91,7 @@ def main():
     # Tuning Logistic Regression
     lr_pipeline = Pipeline([
         ('features', advanced_features),
-        ('clf', LogisticRegression(max_iter=300, multi_class='ovr', solver='lbfgs', class_weight='balanced'))
+        ('clf', LogisticRegression(max_iter=300, multi_class='multinomial', solver='lbfgs', class_weight='balanced'))
     ])
     
     lr_params = {

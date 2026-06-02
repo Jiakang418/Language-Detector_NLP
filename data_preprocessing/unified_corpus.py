@@ -91,6 +91,72 @@ def process_anomalous_df(filename, default_register):
         
     return df[EXPECTED_COLUMNS].copy()
 
+def apply_sync_rules(unified_df, INPUT_DIR):
+    """Apply Rules 3 & 4 from sync pipeline"""
+    import json
+    
+    print("\n" + "="*70)
+    print("APPLYING SYNC PIPELINE RULES 3 & 4")
+    print("="*70)
+    
+    # Rule 3: token_count >= 2
+    print("\n[RULE 3] Filtering token_count < 2...")
+    before_len = len(unified_df)
+    unified_df["token_count"] = pd.to_numeric(unified_df["token_count"], errors="coerce")
+    unified_df = unified_df.dropna(subset=["token_count"])
+    unified_df = unified_df[unified_df["token_count"] >= 2].copy()
+    removed_count = before_len - len(unified_df)
+    print(f"  Removed {removed_count:,} rows with token_count < 2")
+    print(f"  Remaining: {len(unified_df):,} rows")
+    
+    # Remove unknown language rows
+    unknown_count = (unified_df["iso_code"] == "unknown").sum()
+    if unknown_count > 0:
+        unified_df = unified_df[unified_df["iso_code"] != "unknown"].copy()
+        print(f"  Removed {unknown_count} rows with iso_code='unknown'")
+    
+    # Rule 4: max 3x imbalance
+    print("\n[RULE 4] Applying 3x class balance cap...")
+    
+    lang_counts = unified_df["iso_code"].value_counts()
+    max_count = lang_counts.max()
+    target_max = max_count // 3
+    
+    print(f"  Target max samples per language: {target_max:,}")
+    
+    capped_parts = []
+    for lang, group in unified_df.groupby("iso_code"):
+        if len(group) > target_max:
+            capped_parts.append(group.sample(n=target_max, random_state=42))
+        else:
+            capped_parts.append(group)
+    
+    rows_before = len(unified_df)
+    unified_df = pd.concat(capped_parts, ignore_index=True)
+    rows_after = len(unified_df)
+    
+    lang_counts_after = unified_df["iso_code"].value_counts()
+    final_ratio = lang_counts_after.max() / lang_counts_after.min()
+    
+    print(f"  Removed {rows_before - rows_after:,} rows by balance cap")
+    print(f"  Final imbalance ratio: {final_ratio:.2f}x")
+    
+    # Generate audit report
+    print("\n[AUDIT] Generating audit_report.json...")
+    audit_report = {
+        "total_rows": len(unified_df),
+        "language_counts": lang_counts_after.to_dict(),
+        "imbalance_ratio": float(final_ratio),
+        "register_distribution": unified_df["register"].value_counts().to_dict(),
+        "filters_applied": ["token_count >= 2", "class_balance_max_3x"]
+    }
+    
+    with open(os.path.join(INPUT_DIR, "audit_report.json"), "w") as f:
+        json.dump(audit_report, f, indent=2)
+    
+    print("  [OK] Audit report saved")
+    return unified_df
+
 # ---------------------------------------------------------------------------
 # EXECUTION PIPELINE
 # ---------------------------------------------------------------------------
@@ -124,6 +190,9 @@ before_len = len(unified_df)
 unified_df = unified_df.sort_values("low_confidence_flag", ascending=False)
 unified_df = unified_df.drop_duplicates(subset=["text"], keep="first")
 print(f"Removed {before_len - len(unified_df)} cross-corpus duplicates.")
+
+# Apply sync rules 3 & 4
+unified_df = apply_sync_rules(unified_df, INPUT_DIR)
 
 # 4. Global Shuffle
 print("Shuffling the unified corpus...")
